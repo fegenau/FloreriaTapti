@@ -9,7 +9,7 @@ import { slugify } from "../utils/slugify.js";
 import { INSTAGRAM_URL, INSTAGRAM_USERNAME, getContestDrawInfo } from "../data/promotions";
 import {
   DEFAULT_CONCURSO_IMAGE,
-  DEFAULT_HERO_IMAGE,
+  KIOSKO_BANNER,
   MAX_RAMOS_DEL_MES,
   fillBannerText,
   getBannerConfig,
@@ -117,10 +117,14 @@ if (!ramosDelMes.length) {
 }
 
 const heroSlides: HeroSlide[] = [
+  // Slide principal: foto del kiosko del aeropuerto con titular a la izquierda.
   {
-    image: resolveBannerImage(banner.hero.image ?? DEFAULT_HERO_IMAGE)!,
-    title: fill(banner.hero.title),
-    text: fill(banner.hero.text) || undefined,
+    image: resolveBannerImage(KIOSKO_BANNER.image)!,
+    position: "center 30%", // deja visible el letrero "Tapti" del kiosko en pantallas anchas
+    compact: true,
+    eyebrow: "Aeropuerto de Santiago",
+    title: "Primera Florería en Aeropuerto",
+    text: "La única florería del Aeropuerto Internacional de Santiago de Chile.",
     ctas: [
       { label: "Explorar Catálogo", href: "/catalogo" },
       { label: "Nuestra Historia", href: "/sobre", variant: "outline" },
