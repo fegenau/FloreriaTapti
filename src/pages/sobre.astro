@@ -2,7 +2,7 @@
 import Layout from "../components/Layout.astro";
 import BoutiqueCard from "../components/BoutiqueCard.astro";
 import NewsSection from "../components/NewsSection.astro";
-import { KIOSKO_BANNER } from "../lib/banner";
+import { KIOSKO_BANNER, resolveBannerImage } from "../lib/banner";
 
 const kicker = "block text-xs md:text-sm font-semibold uppercase tracking-[0.2em] text-terracota mb-3";
 const body = "text-white/80 text-base md:text-lg leading-relaxed";
@@ -59,7 +59,7 @@ const body = "text-white/80 text-base md:text-lg leading-relaxed";
               class="relative rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/20 aspect-[4/5]"
             >
               <img
-                src={KIOSKO_BANNER.image}
+                src={resolveBannerImage(KIOSKO_BANNER.image)!}
                 alt={KIOSKO_BANNER.alt}
                 loading="lazy"
                 decoding="async"

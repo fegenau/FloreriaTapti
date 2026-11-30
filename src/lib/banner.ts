@@ -13,10 +13,10 @@ export const DEFAULT_HERO_IMAGE = "Flores/Banner.avif";
 export const DEFAULT_CONCURSO_IMAGE = "Flores/Experiencia Tapti/Experiencia Tapti 2.avif";
 
 // Slide fijo del kiosko del aeropuerto (no se edita desde /admin/banner).
-// La imagen ya trae el texto incorporado: se muestra sin overlay.
 export const KIOSKO_BANNER = {
-  // Foto del kiosko (1672x941); se usa en desktop y mobile, recortada al centro.
-  image: "https://hmpeohszbimivcyguwte.supabase.co/storage/v1/object/public/catalog-images/Banner/Kiosko/Imagen%20banner%20incial.png",
+  // Foto del kiosko (1672x941), relativa a la raíz del bucket "catalog-images".
+  // Usar con resolveBannerImage(KIOSKO_BANNER.image) para obtener la URL pública.
+  image: "Banner/Kiosko/Imagen banner incial.png",
   alt: "Kiosko Tapti en el Aeropuerto Internacional de Santiago de Chile",
 };
 
