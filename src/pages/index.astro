@@ -119,7 +119,7 @@ if (!ramosDelMes.length) {
 const heroSlides: HeroSlide[] = [
   // Slide principal: foto del kiosko del aeropuerto con titular a la izquierda.
   {
-    image: KIOSKO_BANNER.image,
+    image: resolveBannerImage(KIOSKO_BANNER.image)!,
     position: "center 30%", // deja visible el letrero "Tapti" del kiosko en pantallas anchas
     compact: true,
     eyebrow: "Aeropuerto de Santiago",
