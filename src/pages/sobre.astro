@@ -1,6 +1,11 @@
 ---
 import Layout from "../components/Layout.astro";
 import BoutiqueCard from "../components/BoutiqueCard.astro";
+import NewsSection from "../components/NewsSection.astro";
+import { KIOSKO_BANNER } from "../lib/banner";
+
+const kicker = "block text-xs md:text-sm font-semibold uppercase tracking-[0.2em] text-terracota mb-3";
+const body = "text-white/80 text-base md:text-lg leading-relaxed";
 ---
 
 <Layout title="Sobre Tapti">
@@ -10,25 +15,134 @@ import BoutiqueCard from "../components/BoutiqueCard.astro";
       size="large"
       className="!h-auto min-h-[70vh] p-8"
     >
-      <div class="space-y-4">
-        <h1 class="font-serif text-3xl text-cyan-900">Sobre Tapti</h1>
-        <p class="text-white/80">
-          En Tapti, cada flor cuenta una historia y cada detalle está pensado
-          para emocionar. Somos una florería moderna y un taller de regalos
-          personalizados, donde la elegancia se encuentra con la autenticidad.
-        </p>
-        <p class="text-white/80">
-          Nuestra pasión es crear experiencias únicas. Desde ramos frescos y
-          vibrantes hasta regalos personalizados con significado, cada pieza es
-          elaborada con dedicación y un toque artesanal que la hace
-          verdaderamente especial. Creemos que los mejores momentos merecen ser
-          celebrados con belleza y originalidad.
-        </p>
-        <p class="text-white/80">
-          Más que flores, en Tapti entregamos emociones, sorpresas y recuerdos
-          que perduran. Déjanos ser parte de tus momentos más importantes y
-          descubre la magia de regalar con el corazón.
-        </p>
+      <div class="space-y-16 md:space-y-24">
+        <!-- Encabezado único -->
+        <header class="space-y-5 max-w-3xl">
+          <span
+            class="inline-block px-4 py-1 rounded-full bg-terracota/90 text-white text-xs md:text-sm font-semibold uppercase tracking-wider"
+          >
+            Nuestra historia
+          </span>
+          <h1 class="font-serif text-5xl md:text-6xl text-white leading-tight">
+            Tengo algo para ti
+          </h1>
+          <p class="text-white/90 text-lg md:text-xl leading-relaxed">
+            Esa frase resume quiénes somos. En Tapti, florería moderna y taller
+            de regalos personalizados, creemos que cada flor cuenta una historia
+            y que la elegancia se luce más cuando es auténtica.
+          </p>
+        </header>
+
+        <!-- Capítulo 1: quiénes somos (texto | frase destacada) -->
+        <section class="grid gap-8 md:grid-cols-2 md:gap-14 items-center">
+          <div>
+            <span class={kicker}>01 · Quiénes somos</span>
+            <p class={body}>
+              Creamos ramos frescos y vibrantes y regalos personalizados con
+              significado, cada uno hecho con dedicación y un toque artesanal.
+              Creemos que los mejores momentos merecen ser celebrados con
+              belleza y originalidad.
+            </p>
+          </div>
+          <blockquote
+            class="font-serif italic text-3xl md:text-4xl text-white leading-snug border-l-4 border-terracota pl-6"
+          >
+            “Más que flores, entregamos emociones, sorpresas y recuerdos que
+            perduran.”
+          </blockquote>
+        </section>
+
+        <!-- Capítulo 2: el aeropuerto (foto | texto) -->
+        <section class="grid gap-8 md:grid-cols-2 md:gap-14 items-center">
+          <figure class="order-last md:order-first">
+            <div
+              class="relative rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/20 aspect-[4/5]"
+            >
+              <img
+                src={KIOSKO_BANNER.image}
+                alt={KIOSKO_BANNER.alt}
+                loading="lazy"
+                decoding="async"
+                class="absolute inset-0 w-full h-full object-cover object-center"
+              />
+              <figcaption
+                class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-5 pt-16 text-white/85 text-sm"
+              >
+                Kiosko Tapti · Aeropuerto Internacional de Santiago
+              </figcaption>
+            </div>
+          </figure>
+          <div class="space-y-5">
+            <span class={kicker}>02 · El aeropuerto</span>
+            <p class={body}>
+              Y pocos lugares guardan tantas emociones como un aeropuerto: la
+              espera nerviosa de una llegada, el abrazo largo de una despedida,
+              la alegría de un reencuentro. Ahí, donde cada segundo cuenta,
+              quisimos estar.
+            </p>
+            <p class="font-serif text-2xl md:text-3xl text-white leading-snug">
+              Hoy somos la primera y única florería del Aeropuerto Internacional
+              de Santiago de Chile.
+            </p>
+            <p class={body}>
+              Nuestro kiosko, bajo su jaula dorada, te espera con flores frescas
+              y el mismo mensaje de siempre:
+              <span class="font-serif italic text-white">“Tengo algo para ti”</span>.
+              Para quien llega, para quien se va y para quien vuelve.
+            </p>
+          </div>
+        </section>
+
+        <!-- Capítulo 3: la inauguración (texto | reel) -->
+        <section class="grid gap-8 md:grid-cols-2 md:gap-14 items-center">
+          <div class="space-y-5">
+            <span class={kicker}>03 · La inauguración</span>
+            <p class={body}>
+              La inauguración fue una instancia hermosa, donde todos pudimos
+              compartir el amor por lo que hacemos. Estamos infinitamente
+              agradecidas de todo el cariño y apoyo que hemos recibido. 💜
+            </p>
+          </div>
+          <NewsSection
+            title=""
+            bare
+            items={[
+              {
+                url: "https://www.instagram.com/reel/Ddl5YG4ADzn/",
+                label: "Nuestra inauguración en el aeropuerto",
+                kind: "reel",
+              },
+            ]}
+          />
+        </section>
+
+        <!-- Cierre: publicidad del aeropuerto (reel | invitación) -->
+        <section class="grid gap-8 md:grid-cols-2 md:gap-14 items-center">
+          <div class="order-last md:order-first">
+            <NewsSection
+              title=""
+              bare
+              items={[
+                {
+                  url: "https://www.instagram.com/reel/DeCM8kZlN44/",
+                  label: "Tengo algo para ti, ahora en el aeropuerto",
+                  kind: "reel",
+                },
+              ]}
+            />
+          </div>
+          <div class="space-y-6">
+            <p class="font-serif text-3xl md:text-4xl text-white leading-snug">
+              Y tú, ¿ya compraste esas flores para tu persona especial?
+            </p>
+            <a
+              href="/catalogo"
+              class="inline-block px-8 py-3 md:px-10 md:py-4 rounded-full bg-terracota text-white text-base md:text-lg font-semibold shadow-lg hover:bg-terracota-hover hover:shadow-xl hover:scale-105 transition-all duration-300"
+            >
+              Explora el catálogo
+            </a>
+          </div>
+        </section>
       </div>
     </BoutiqueCard>
   </div>
