@@ -9,6 +9,15 @@ export interface HeroSlide {
   // "contain": en escritorio muestra la foto completa a la derecha, sin agrandarla,
   // sobre un fondo desenfocado de la misma foto (ideal para fotos verticales).
   fit?: "cover" | "contain";
+  // Imagen para pantallas menores a 1024px (se usa con <picture>).
+  mobileImage?: string;
+  // Muestra solo la imagen (sin degradado ni texto); con `href`, todo el slide es un enlace.
+  imageOnly?: boolean;
+  href?: string;
+  // Posición de la imagen de fondo (CSS background-position), p. ej. "center 30%".
+  position?: string;
+  // Texto más angosto y algo más pequeño, para no tapar el motivo central de la foto.
+  compact?: boolean;
 }
 
 const cssUrl = (src: string) =>
@@ -42,12 +51,77 @@ const { slides, interval = 6000, className = "" } = Astro.props;
         aria-label={`${i + 1} de ${slides.length}`}
         aria-hidden={i === 0 ? "false" : "true"}
       >
+        {slide.imageOnly ? (
+          <>
+            <picture aria-hidden="true">
+              {slide.mobileImage && <source media="(min-width: 1024px)" srcset={slide.image} />}
+              <img
+                src={slide.mobileImage ?? slide.image}
+                alt=""
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                class="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 brightness-75"
+              />
+            </picture>
+            <picture>
+              {slide.mobileImage && (
+                <source media="(min-width: 1024px)" srcset={slide.image} width="1920" height="600" />
+              )}
+              <img
+                src={slide.mobileImage ?? slide.image}
+                alt={slide.title}
+                width={slide.mobileImage ? 720 : undefined}
+                height={slide.mobileImage ? 1200 : undefined}
+                loading={i === 0 ? "eager" : "lazy"}
+                fetchpriority={i === 0 ? "high" : undefined}
+                decoding="async"
+                class:list={[
+                  "absolute inset-0 w-full h-full object-cover object-center",
+                  slide.fit !== "cover" && "md:object-contain",
+                ]}
+              />
+            </picture>
+            {slide.ctas && slide.ctas.length > 0 && (
+              <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
+            )}
+            <h2 class="sr-only">{slide.title}</h2>
+            {slide.href && !slide.ctas?.length && (
+              <a
+                href={slide.href}
+                aria-label={slide.title}
+                tabindex={i === 0 ? undefined : -1}
+                class="absolute inset-0 z-10"
+              />
+            )}
+            {slide.ctas && slide.ctas.length > 0 && (
+              <div class="absolute inset-x-0 bottom-14 md:bottom-16 z-10 flex flex-wrap justify-center gap-3 md:gap-4 px-6">
+                {slide.ctas.map((cta) => (
+                  <a
+                    href={cta.href}
+                    tabindex={i === 0 ? undefined : -1}
+                    target={cta.external ? "_blank" : undefined}
+                    rel={cta.external ? "noopener noreferrer" : undefined}
+                    class:list={[
+                      "px-7 py-3 md:px-10 md:py-4 rounded-full transition-all duration-300 text-base md:text-lg font-semibold",
+                      cta.variant === "outline"
+                        ? "border-2 border-white text-white bg-black/20 backdrop-blur-sm hover:bg-white hover:text-azul-profundo"
+                        : "bg-terracota text-white hover:bg-terracota-hover shadow-lg hover:shadow-xl hover:scale-105",
+                    ]}
+                  >
+                    {cta.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <>
         <div
           class:list={[
             "absolute inset-0 bg-cover bg-center",
             slide.fit === "contain" && "md:blur-2xl md:scale-110 md:brightness-75",
           ]}
-          style={`background-image: ${cssUrl(slide.image)};`}
+          style={`background-image: ${cssUrl(slide.image)};${slide.position ? ` background-position: ${slide.position};` : ""}`}
         />
         {slide.fit === "contain" && (
           <img
@@ -60,13 +134,13 @@ const { slides, interval = 6000, className = "" } = Astro.props;
         )}
         <div class="absolute inset-0 bg-gradient-to-r from-black/65 via-black/35 to-transparent" />
         <div class="relative h-full flex items-center">
-          <div class="max-w-4xl px-8 md:pl-16 pb-10">
+          <div class:list={["px-8 md:pl-16 pb-10", slide.compact ? "max-w-xl lg:max-w-[34%]" : "max-w-4xl"]}>
             {slide.eyebrow && (
               <span class="inline-block mb-4 px-4 py-1 rounded-full bg-terracota/90 text-white text-xs md:text-sm font-semibold uppercase tracking-wider">
                 {slide.eyebrow}
               </span>
             )}
-            <h2 class="font-serif text-4xl md:text-6xl lg:text-7xl text-white mb-5 leading-tight">
+            <h2 class:list={["font-serif text-white mb-5 leading-tight drop-shadow-lg", slide.compact ? "text-4xl md:text-5xl lg:text-6xl" : "text-4xl md:text-6xl lg:text-7xl"]}>
               {slide.title}
             </h2>
             {slide.text && (
@@ -96,6 +170,8 @@ const { slides, interval = 6000, className = "" } = Astro.props;
             )}
           </div>
         </div>
+          </>
+        )}
       </div>
     ))
   }

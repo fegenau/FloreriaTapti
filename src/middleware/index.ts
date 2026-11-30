@@ -11,6 +11,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   
   // Optional: Content Security Policy (Basic)
   // Adjust this based on your external scripts (e.g. Supabase, Astro islands, Analytics)
+  // Si se activa CSP: agregar frame-src https://www.instagram.com (embeds de NewsSection).
   // response.headers.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: https:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';");
 
   return response;

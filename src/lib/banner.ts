@@ -12,6 +12,14 @@ export const MAX_RAMOS_DEL_MES = 3;
 export const DEFAULT_HERO_IMAGE = "Flores/Banner.avif";
 export const DEFAULT_CONCURSO_IMAGE = "Flores/Experiencia Tapti/Experiencia Tapti 2.avif";
 
+// Slide fijo del kiosko del aeropuerto (no se edita desde /admin/banner).
+// La imagen ya trae el texto incorporado: se muestra sin overlay.
+export const KIOSKO_BANNER = {
+  // Foto del kiosko (1672x941); se usa en desktop y mobile, recortada al centro.
+  image: "https://hmpeohszbimivcyguwte.supabase.co/storage/v1/object/public/catalog-images/Banner/Kiosko/Imagen%20banner%20incial.png",
+  alt: "Kiosko Tapti en el Aeropuerto Internacional de Santiago de Chile",
+};
+
 // Bases por defecto del concurso. Admiten {mes}, {Mes}, {fecha_sorteo} e {instagram}.
 export const DEFAULT_CONTEST_BASES = `1. Concurso válido para las participaciones recibidas durante el mes de {mes}.
 2. Puede participar cualquier persona mayor de 18 años con domicilio dentro de nuestra zona de despacho.
