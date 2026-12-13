@@ -48,6 +48,8 @@ import BoutiqueCard from "../components/BoutiqueCard.astro";
 </Layout>
 
 <script>
+  import { track } from "../lib/metaPixel";
+
   document.addEventListener("astro:page-load", () => {
     const contactForm = document.getElementById("contact-form") as HTMLFormElement;
     const messageField = document.getElementById("contact-message") as HTMLTextAreaElement;
@@ -59,6 +61,9 @@ import BoutiqueCard from "../components/BoutiqueCard.astro";
     if (contactForm) {
       contactForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        // Meta Pixel: Contact (el WhatsApp que abre después no es un clic en
+        // enlace, así que no se cuenta dos veces).
+        track("Contact", { method: "form" });
         const formData = new FormData(contactForm);
         const name = formData.get("name") as string;
         const email = formData.get("email") as string;

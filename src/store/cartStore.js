@@ -1,4 +1,5 @@
 import { persistentAtom } from '@nanostores/persistent';
+import { track, productParams } from '../lib/metaPixel';
 
 // Si el valor guardado está corrupto o tiene un formato antiguo, se descarta
 // en vez de lanzar: un error aquí deja sin listeners a los botones del carrito.
@@ -52,6 +53,9 @@ export function addCartItem(product, size, price, metadata = null) {
             }
         });
     }
+
+    // Meta Pixel: todos los "agregar al carro" del sitio pasan por aquí.
+    track('AddToCart', productParams(product.name, price));
 }
 
 export function removeCartItem(itemId) {

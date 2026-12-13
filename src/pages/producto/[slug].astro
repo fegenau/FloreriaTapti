@@ -223,12 +223,17 @@ const related = products
 
 <script>
   import { addCartItem } from '../../store/cartStore.js';
+  import { track, productParams } from '../../lib/metaPixel';
 
   document.addEventListener('astro:page-load', () => {
     const pageDataEl = document.getElementById('page-data') as HTMLElement;
+    if (!pageDataEl) return; // no estamos en una página de producto
     const product = JSON.parse(pageDataEl?.dataset.product || '{}');
     let selectedSize = '';
     let selectedPrice = parseInt(pageDataEl?.dataset.startingPrice || '0');
+
+    // Meta Pixel: ViewContent
+    if (product.name) track('ViewContent', productParams(product.name, selectedPrice));
 
     // --- Thumbnail gallery ---
     const mainImage = document.getElementById('main-image') as HTMLImageElement;

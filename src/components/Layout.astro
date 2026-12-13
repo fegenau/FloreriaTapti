@@ -37,6 +37,33 @@ const hasAdminBar = Boolean(user);
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>{title}</title>
     <ClientRouter />
+    <!-- Meta Pixel Code -->
+    <script is:inline>
+      // El sitio navega sin recargar (ClientRouter), así que el pixel se
+      // inicializa una sola vez y PageView se envía en cada astro:page-load
+      // (que también se dispara en la carga inicial).
+      if (!window.__taptiPixel) {
+        window.__taptiPixel = true;
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '1469620031995352');
+        document.addEventListener('astro:page-load', function () {
+          fbq('track', 'PageView');
+        });
+        // Contact: clic en cualquier enlace de WhatsApp del sitio.
+        document.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest && e.target.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"]');
+          if (a) fbq('track', 'Contact', { method: 'whatsapp' });
+        }, true);
+      }
+    </script>
+    <!-- End Meta Pixel Code -->
     <script is:inline>
       // Run before first paint to prevent flash
       if (sessionStorage.getItem("tapti_intro_shown")) {
@@ -57,6 +84,9 @@ const hasAdminBar = Boolean(user);
     class="min-h-screen text-grafito overflow-visible"
     style="background-image: url('/603312.avif'); background-position: center; background-size: cover;"
   >
+    <noscript><img height="1" width="1" style="display:none" alt=""
+      src="https://www.facebook.com/tr?id=1469620031995352&ev=PageView&noscript=1"
+    /></noscript>
     {showEntrance && <EntranceAnimation />}
 
     <div

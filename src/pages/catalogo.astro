@@ -445,6 +445,8 @@ const chevronClass = "text-grafito/40 transition-transform duration-200";
 </style>
 
 <script>
+  import { track } from '../lib/metaPixel';
+
   const normalize = (s: string) =>
     s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
@@ -565,14 +567,38 @@ const chevronClass = "text-grafito/40 transition-transform duration-200";
     clearBtn?.addEventListener('click', () => clearFilters());
     document.getElementById('no-results-clear')?.addEventListener('click', () => clearFilters({ keepSearch: false }));
 
+    // --- Meta Pixel: Search ---
+    // El filtro es en vivo mientras se escribe, así que Search se envía cuando
+    // el cliente deja de escribir (1,5 s) o presiona Enter, sin repetir el mismo término.
+    let lastTrackedSearch = '';
+    let pixelSearchTimer: ReturnType<typeof setTimeout>;
+    function trackSearch() {
+      clearTimeout(pixelSearchTimer);
+      const term = (searchInput?.value || '').trim();
+      if (term.length < 2 || normalize(term) === lastTrackedSearch) return;
+      lastTrackedSearch = normalize(term);
+      const ids = Array.from(grid!.querySelectorAll<HTMLAnchorElement>('.catalog-item'))
+        .filter(item => item.style.display !== 'none')
+        .map(item => (item.getAttribute('href') || '').split('/').pop() || '')
+        .filter(Boolean)
+        .slice(0, 20);
+      track('Search', { search_string: term, content_ids: ids, content_type: 'product', currency: 'CLP' });
+    }
+
     // --- Buscador ---
     let searchTimer: ReturnType<typeof setTimeout>;
     searchInput?.addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(applyFilters, 150);
+      clearTimeout(pixelSearchTimer);
+      pixelSearchTimer = setTimeout(trackSearch, 1500);
     });
     searchInput?.addEventListener('keydown', e => {
-      if (e.key === 'Enter') searchInput.blur(); // cierra el teclado en celular
+      if (e.key === 'Enter') {
+        applyFilters();
+        trackSearch();
+        searchInput.blur(); // cierra el teclado en celular
+      }
     });
     searchClear?.addEventListener('click', () => {
       if (searchInput) { searchInput.value = ''; searchInput.focus(); }
