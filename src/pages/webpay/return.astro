@@ -71,6 +71,19 @@ if (status === "success" && orderId) {
   }
 }
 
+// Meta Pixel: Purchase solo si la orden está realmente pagada en la base de
+// datos (no basta con ?status=success en la URL, que cualquiera puede escribir).
+const pixelPurchase =
+  status === "success" && orderId && orderDetails?.status === "paid"
+    ? {
+        orderId: String(orderId),
+        value: Number(orderDetails.total_amount) || 0,
+        items: (orderDetails.items as any[])
+          .filter((i) => i && i.name)
+          .map((i) => ({ name: i.name, price: Number(i.price) || 0, quantity: Number(i.quantity) || 1 })),
+      }
+    : null;
+
 if (messageFromUrl) {
   message = decodeURIComponent(messageFromUrl);
 } else {
@@ -251,6 +264,40 @@ if (messageFromUrl) {
       </div>
     </div>
   </div>
+
+  {pixelPurchase && (
+    <div id="pixel-purchase" class="hidden" data-purchase={JSON.stringify(pixelPurchase)}></div>
+  )}
+
+  <script>
+    import { track, itemsParams } from "../../lib/metaPixel";
+
+    // Meta Pixel: Purchase una sola vez por orden (no se repite al recargar
+    // ni al volver a esta página). eventID permite además que Meta descarte
+    // duplicados por su lado.
+    document.addEventListener("astro:page-load", () => {
+      const el = document.getElementById("pixel-purchase");
+      if (!el) return;
+      let data: { orderId: string; value: number; items: any[] };
+      try {
+        data = JSON.parse(el.dataset.purchase || "");
+      } catch {
+        return;
+      }
+      const key = `tapti_pixel_purchase_${data.orderId}`;
+      try {
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, "1");
+      } catch {
+        // Sin localStorage (modo privado estricto): se envía igual; eventID evita duplicados.
+      }
+      track(
+        "Purchase",
+        { ...itemsParams(data.items, data.value), order_id: data.orderId },
+        `purchase-${data.orderId}`,
+      );
+    });
+  </script>
 
   <script is:inline>
     // Limpiar carrito si el pago fue exitoso

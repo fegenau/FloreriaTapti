@@ -507,6 +507,7 @@ const accessories = catalog.accessories || [];
       isValidDeliveryDate,
       formatDeliveryDate,
     } from "../utils/deliveryDate";
+    import { track, itemsParams } from "../lib/metaPixel";
 
     document.addEventListener("astro:page-load", () => {
       const cartEmpty = document.getElementById("cart-empty");
@@ -861,6 +862,22 @@ const accessories = catalog.accessories || [];
         });
       }
 
+      // Meta Pixel: total que ve el cliente (productos + despacho - descuento).
+      const pixelCartParams = () =>
+        itemsParams(
+          currentItems,
+          subtotalGlobal + shippingGlobal - discountAmount(),
+        );
+
+      // InitiateCheckout: la primera vez que el cliente empieza a llenar
+      // los datos de compra en esta visita al carrito.
+      let checkoutTracked = false;
+      formCheckout?.addEventListener("focusin", () => {
+        if (checkoutTracked || currentItems.length === 0) return;
+        checkoutTracked = true;
+        track("InitiateCheckout", pixelCartParams());
+      });
+
       formCheckout?.addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -953,6 +970,11 @@ const accessories = catalog.accessories || [];
           }
 
           if (data.url && data.token) {
+            // Meta Pixel: AddPaymentInfo (Webpay es el medio de pago).
+            track("AddPaymentInfo", {
+              ...pixelCartParams(),
+              payment_method: "webpay",
+            });
             // Redirect to Webpay
             const form = document.createElement("form");
             form.action = data.url;
@@ -963,7 +985,8 @@ const accessories = catalog.accessories || [];
             input.value = data.token;
             form.appendChild(input);
             document.body.appendChild(form);
-            form.submit();
+            // Pequeña espera para que el evento del pixel salga antes de navegar.
+            setTimeout(() => form.submit(), 300);
           }
         } catch (err: any) {
           if (!err.message.includes("corrige los errores")) {
