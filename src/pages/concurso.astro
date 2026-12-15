@@ -2,6 +2,9 @@
 import Layout from "../components/Layout.astro";
 import BoutiqueCard from "../components/BoutiqueCard.astro";
 import {
+  CONTEST_GENDERS,
+  CONTEST_MAX_AGE,
+  CONTEST_MIN_AGE,
   CONTEST_MOTIVES,
   INSTAGRAM_URL,
   INSTAGRAM_USERNAME,
@@ -78,6 +81,17 @@ const labelClass = "block text-sm font-medium text-gray-300 mb-2";
           <div>
             <label for="c-phone" class={labelClass}>Teléfono *</label>
             <input id="c-phone" type="tel" name="phone" required maxlength="20" autocomplete="tel" class={inputClass} placeholder="+56 9 1234 5678" />
+          </div>
+          <div>
+            <label for="c-age" class={labelClass}>Edad *</label>
+            <input id="c-age" type="number" name="age" required min={CONTEST_MIN_AGE} max={CONTEST_MAX_AGE} step="1" inputmode="numeric" class={inputClass} placeholder="Tu edad" />
+          </div>
+          <div>
+            <label for="c-gender" class={labelClass}>Género *</label>
+            <select id="c-gender" name="gender" required class={`${inputClass} [&>option]:text-black`}>
+              <option value="" disabled selected>Selecciona una opción</option>
+              {CONTEST_GENDERS.map((g) => <option value={g}>{g}</option>)}
+            </select>
           </div>
           <div>
             <label for="c-instagram" class={labelClass}>Usuario de Instagram</label>
@@ -230,6 +244,8 @@ const labelClass = "block text-sm font-medium text-gray-300 mb-2";
         name: String(fd.get("name") ?? ""),
         email: String(fd.get("email") ?? ""),
         phone: String(fd.get("phone") ?? ""),
+        age: Number(fd.get("age")),
+        gender: String(fd.get("gender") ?? ""),
         instagram: String(fd.get("instagram") ?? ""),
         importantDate: String(fd.get("importantDate") ?? ""),
         motive: String(fd.get("motive") ?? ""),

@@ -7,6 +7,9 @@ export interface ContestEntry {
   name: string;
   email: string;
   phone: string;
+  /** Null en participaciones anteriores a que se pidiera edad/género. */
+  age?: number | null;
+  gender?: string | null;
   instagram: string | null;
   important_date: string | null;
   motive: string;

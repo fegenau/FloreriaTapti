@@ -272,6 +272,8 @@ export interface ContestEntryInfo {
   name: string;
   email: string;
   phone: string;
+  age: number;
+  gender: string;
   instagram?: string;
   importantDate?: string;
   motive: string;
@@ -293,6 +295,8 @@ export const sendContestEntryEmail = async (info: ContestEntryInfo) => {
         <p><strong>Nombre:</strong> ${e(info.name)}</p>
         <p><strong>Email:</strong> ${e(info.email)}</p>
         <p><strong>Teléfono:</strong> ${e(info.phone)}</p>
+        <p><strong>Edad:</strong> ${e(String(info.age))}</p>
+        <p><strong>Género:</strong> ${e(info.gender)}</p>
         ${info.instagram ? `<p><strong>Instagram:</strong> @${e(info.instagram)}</p>` : ''}
         ${info.importantDate ? `<p><strong>Fecha importante:</strong> ${e(info.importantDate)}</p>` : ''}
         <p><strong>Motivo:</strong> ${e(info.motive)}</p>

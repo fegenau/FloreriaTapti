@@ -16,6 +16,11 @@ export const CONTEST_MOTIVES = [
   "Otro",
 ] as const;
 
+export const CONTEST_GENDERS = ["Mujer", "Hombre", "Prefiero no contestar"] as const;
+
+export const CONTEST_MIN_AGE = 1;
+export const CONTEST_MAX_AGE = 120;
+
 const TZ = "America/Santiago";
 
 /** Fecha del sorteo: último día del mes actual (hora de Chile). */
