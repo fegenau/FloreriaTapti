@@ -4,6 +4,9 @@ import { supabase } from "../../lib/supabase";
 import { isContestEnabled } from "../../lib/banner";
 import { sendContestConfirmationEmail, sendContestEntryEmail } from "../../lib/email";
 import {
+  CONTEST_GENDERS,
+  CONTEST_MAX_AGE,
+  CONTEST_MIN_AGE,
   CONTEST_MOTIVES,
   INSTAGRAM_URL,
   INSTAGRAM_USERNAME,
@@ -20,6 +23,12 @@ const entrySchema = z.object({
   name: z.string().trim().min(2, "Ingresa tu nombre").max(100),
   email: z.string().trim().email("Email inválido").max(150),
   phone: z.string().trim().min(8, "Teléfono inválido").max(20),
+  age: z
+    .number({ invalid_type_error: "Ingresa tu edad" })
+    .int("Edad inválida")
+    .min(CONTEST_MIN_AGE, "Edad inválida")
+    .max(CONTEST_MAX_AGE, "Edad inválida"),
+  gender: z.enum(CONTEST_GENDERS, { errorMap: () => ({ message: "Selecciona tu género" }) }),
   instagram: z
     .string()
     .trim()
@@ -70,6 +79,8 @@ export const POST: APIRoute = async ({ request }) => {
     name: entry.name,
     email,
     phone: entry.phone,
+    age: entry.age,
+    gender: entry.gender,
     instagram: entry.instagram || null,
     important_date: entry.importantDate || null,
     motive: entry.motive,
