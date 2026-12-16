@@ -7,7 +7,7 @@ export interface Commune {
 // Cobertura reducida temporalmente: las comunas no listadas deben consultar disponibilidad por WhatsApp.
 export const COMMUNES: Commune[] = [
   // $2.490
-  { name: "Las Condes", price: 2490 },
+  { name: "Las Condes", price: 0 },
 
   // $4.990
   { name: "Lo Barnechea", price: 4990 },
