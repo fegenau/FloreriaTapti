@@ -52,7 +52,11 @@ const hasAdminBar = Boolean(user);
         t.src=v;s=b.getElementsByTagName(e)[0];
         s.parentNode.insertBefore(t,s)}(window, document,'script',
         'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '1469620031995352');
+        var PIXEL_ID = '2231328337418683';
+        // Desactiva los eventos automáticos de Meta (SubscribedButtonClick,
+        // microdatos), que ensucian la data. Debe ir antes de 'init'.
+        fbq('set', 'autoConfig', false, PIXEL_ID);
+        fbq('init', PIXEL_ID);
         document.addEventListener('astro:page-load', function () {
           fbq('track', 'PageView');
         });
@@ -85,7 +89,7 @@ const hasAdminBar = Boolean(user);
     style="background-image: url('/603312.avif'); background-position: center; background-size: cover;"
   >
     <noscript><img height="1" width="1" style="display:none" alt=""
-      src="https://www.facebook.com/tr?id=1469620031995352&ev=PageView&noscript=1"
+      src="https://www.facebook.com/tr?id=2231328337418683&ev=PageView&noscript=1"
     /></noscript>
     {showEntrance && <EntranceAnimation />}
 

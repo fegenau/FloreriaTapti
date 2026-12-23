@@ -2,6 +2,8 @@
 import LayoutAdmin from "../components/LayoutAdmin.astro";
 import AdminCatalog from "../components/AdminCatalog.astro";
 import { getAuthUser, isAdminEmail } from "../lib/auth";
+import { TEST_PRODUCT_NAME, TEST_PRODUCT_PRICE, TEST_PRODUCT_SLUG } from "../lib/testPurchase";
+import { isTestPurchaseEnabled } from "../lib/testPurchaseMode";
 
 // Verificar sesión a partir de la cookie de la request actual
 const user = await getAuthUser(Astro.cookies);
@@ -10,6 +12,9 @@ const user = await getAuthUser(Astro.cookies);
 if (!user || !isAdminEmail(user.email)) {
   return Astro.redirect('/login');
 }
+
+const testModeOn = await isTestPurchaseEnabled();
+const testProductPath = `/producto/${TEST_PRODUCT_SLUG}`;
 ---
 
 <LayoutAdmin title="Administración de Catálogo | Tapti">
@@ -64,7 +69,95 @@ if (!user || !isAdminEmail(user.email)) {
 
     <!-- Contenido -->
     <div class="max-w-6xl mx-auto px-4 py-8">
+      <!-- Modo compra de prueba -->
+      <section
+        class={`mb-8 rounded-lg border bg-white p-6 shadow-sm ${testModeOn ? "border-amber-400" : "border-gray-200"}`}
+        id="test-mode-card"
+      >
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <h2 class="text-lg font-semibold text-grafito">Modo compra de prueba</h2>
+            <p id="test-mode-help" class="mt-1 text-sm text-gray-500">
+              Activa el "{TEST_PRODUCT_NAME}": un artículo de fantasía de ${TEST_PRODUCT_PRICE} sin costo de
+              despacho, para probar el pago con Webpay, los correos y el Meta Pixel. No aparece en el catálogo:
+              se abre solo con el enlace de abajo y se debe comprar solo en el carrito. El pago con Webpay es
+              real. Desactívalo al terminar las pruebas.
+            </p>
+            <a
+              href={testProductPath}
+              target="_blank"
+              rel="noopener"
+              class="mt-2 inline-block text-sm font-medium text-rose-600 underline hover:text-rose-700"
+            >
+              {Astro.url.origin}{testProductPath}
+            </a>
+          </div>
+          <label class="inline-flex cursor-pointer select-none items-center gap-3">
+            <span id="test-mode-label" class="text-sm font-medium text-gray-700">
+              {testModeOn ? "Activo" : "Desactivado"}
+            </span>
+            <input
+              id="test-mode-enabled"
+              type="checkbox"
+              role="switch"
+              class="peer sr-only"
+              checked={testModeOn}
+              aria-describedby="test-mode-help"
+            />
+            <span class="relative h-7 w-12 rounded-full bg-gray-300 transition-colors after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:content-[''] peer-checked:bg-amber-500 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-rose-300"></span>
+          </label>
+        </div>
+        <p id="test-mode-status" class="mt-3 hidden text-sm"></p>
+      </section>
+
       <AdminCatalog isAdmin={true} />
     </div>
   </div>
 </LayoutAdmin>
+
+<script>
+  // El interruptor guarda al instante: no depende del botón de guardar del catálogo.
+  const toggle = document.getElementById("test-mode-enabled") as HTMLInputElement | null;
+  const label = document.getElementById("test-mode-label");
+  const card = document.getElementById("test-mode-card");
+  const status = document.getElementById("test-mode-status");
+
+  function showStatus(message: string, ok: boolean) {
+    if (!status) return;
+    status.textContent = message;
+    status.className = `mt-3 text-sm ${ok ? "text-green-700" : "text-red-600"}`;
+  }
+
+  function render(enabled: boolean) {
+    if (label) label.textContent = enabled ? "Activo" : "Desactivado";
+    card?.classList.toggle("border-amber-400", enabled);
+    card?.classList.toggle("border-gray-200", !enabled);
+  }
+
+  toggle?.addEventListener("change", async () => {
+    const enabled = toggle.checked;
+    toggle.disabled = true;
+    try {
+      const res = await fetch("/api/test-purchase-mode", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "No se pudo guardar");
+      render(enabled);
+      showStatus(
+        enabled
+          ? "Modo prueba activado. El producto de prueba ya se puede comprar."
+          : "Modo prueba desactivado. El producto de prueba ya no se puede comprar.",
+        true,
+      );
+    } catch (error) {
+      toggle.checked = !enabled;
+      render(!enabled);
+      showStatus(error instanceof Error ? error.message : "No se pudo guardar", false);
+    } finally {
+      toggle.disabled = false;
+    }
+  });
+</script>
