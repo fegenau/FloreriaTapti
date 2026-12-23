@@ -94,17 +94,17 @@ export const GET: APIRoute = async ({ url, cookies }) => {
       );
     }
 
+    // Las suscripciones viven en "subscription_requests" (la tabla "subscriptions"
+    // no existe). Es un dato secundario: si la consulta falla, el reporte de
+    // ventas se entrega igual con 0 suscripciones en vez de responder 500.
     const { data: subscriptions, error: subsError } = await supabase
-      .from('subscriptions')
-      .select('id, is_active, duration_days, created_at')
+      .from('subscription_requests')
+      .select('id, is_active, created_at')
       .gte('created_at', since.toISOString())
       .lte('created_at', until.toISOString());
 
     if (subsError) {
-      return new Response(
-        JSON.stringify({ message: 'Error al obtener suscripciones', error: subsError.message }),
-        { status: 500, headers: { 'Content-Type': 'application/json' } }
-      );
+      console.error('Reportes: no se pudieron obtener las suscripciones:', subsError.message);
     }
 
     const allOrders = (orders ?? []) as OrderRow[];
