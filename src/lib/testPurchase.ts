@@ -8,6 +8,13 @@ export const TEST_PRODUCT_NAME = "Producto de prueba";
 export const TEST_PRODUCT_SLUG = slugify(TEST_PRODUCT_NAME); // "producto-de-prueba"
 export const TEST_PRODUCT_PRICE = 50;
 export const TEST_PRODUCT_SIZE = "Único";
+// Comuna ficticia, sin costo, que el carrito ofrece solo para la compra de prueba.
+// El servidor la rechaza en cualquier otro carrito.
+export const TEST_COMMUNE_NAME = "Comuna de prueba";
+
+export function isTestCommune(commune: unknown): boolean {
+  return typeof commune === "string" && commune.trim().toLowerCase() === TEST_COMMUNE_NAME.toLowerCase();
+}
 
 export function isTestProductName(name: unknown): boolean {
   return typeof name === "string" && slugify(name) === TEST_PRODUCT_SLUG;

@@ -508,7 +508,7 @@ const accessories = catalog.accessories || [];
       formatDeliveryDate,
     } from "../utils/deliveryDate";
     import { track, itemsParams } from "../lib/metaPixel";
-    import { isTestOnlyCart } from "../lib/testPurchase";
+    import { isTestOnlyCart, TEST_COMMUNE_NAME } from "../lib/testPurchase";
 
     document.addEventListener("astro:page-load", () => {
       const cartEmpty = document.getElementById("cart-empty");
@@ -694,6 +694,7 @@ const accessories = catalog.accessories || [];
           });
 
           subtotalGlobal = total;
+          syncTestCommune();
           updateTotalsDisplay();
 
           // Re-attach event listeners
@@ -708,6 +709,30 @@ const accessories = catalog.accessories || [];
 
       // Subscribe to store updates
       cartItems.subscribe(renderCart);
+
+      // Compra de prueba: el selector ofrece solo la "Comuna de prueba" ($0) y la
+      // deja elegida; las comunas reales se deshabilitan. Con cualquier otro
+      // carrito la opción de prueba no existe (y el servidor la rechaza).
+      function syncTestCommune() {
+        if (!selectCommune) return;
+        const testCart = isTestOnlyCart(currentItems);
+        let testOption = Array.from(selectCommune.options).find((o) => o.value === TEST_COMMUNE_NAME);
+
+        if (testCart && !testOption) {
+          testOption = new Option(`${TEST_COMMUNE_NAME} - $0`, TEST_COMMUNE_NAME);
+          selectCommune.add(testOption, 1);
+        } else if (!testCart && testOption) {
+          if (selectCommune.value === TEST_COMMUNE_NAME) selectCommune.selectedIndex = 0;
+          testOption.remove();
+        }
+
+        Array.from(selectCommune.options).forEach((o) => {
+          if (!o.value || o.value === TEST_COMMUNE_NAME) return;
+          o.disabled = testCart;
+          o.hidden = testCart;
+        });
+        if (testCart) selectCommune.value = TEST_COMMUNE_NAME;
+      }
 
       function updateTotalsDisplay() {
         if (cartSubtotal)
