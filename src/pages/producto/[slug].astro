@@ -3,11 +3,17 @@ import Layout from "../../components/Layout.astro";
 import ExperienceModal from "../../components/ExperienceModal.astro";
 import { getCatalogData, getStartingPrice, resolveCatalogImageUrlSync } from "../../lib/catalog";
 import { slugify } from "../../utils/slugify.js";
+import { TEST_PRODUCT_SLUG } from "../../lib/testPurchase";
+import { getTestProduct, isTestPurchaseEnabled } from "../../lib/testPurchaseMode";
 
 const { slug } = Astro.params;
 const { flowers: products } = await getCatalogData();
 
-const product = products.find((p: any) => slugify(p.name) === slug);
+// El producto de prueba no aparece en el catálogo: solo se abre con su enlace
+// directo (/producto/producto-de-prueba) y mientras el modo prueba esté activo.
+const product =
+  products.find((p: any) => slugify(p.name) === slug) ??
+  (slug === TEST_PRODUCT_SLUG && (await isTestPurchaseEnabled()) ? getTestProduct() : undefined);
 if (!product) return Astro.redirect('/catalogo');
 
 const startingPrice = getStartingPrice(product);

@@ -1,6 +1,8 @@
 import { supabase } from "./supabase";
 import catalogData from "../data/catalog.json";
 import { slugify } from "../utils/slugify.js";
+import { hasTestProduct, isTestProductName, TEST_PRODUCT_PRICE } from "./testPurchase";
+import { isTestPurchaseEnabled } from "./testPurchaseMode";
 
 type CartItem = {
   id: string;
@@ -74,6 +76,10 @@ export async function priceCartItems(items: CartItem[]): Promise<{ items: CartIt
     ((data || []) as PricingRow[]).map((row) => [slugify(row.name || ""), row]),
   );
 
+  // El producto de prueba no está en la tabla `catalog`: solo se vende con el
+  // modo prueba activo (se consulta una vez y solo si está en el carrito).
+  const testModeOn = hasTestProduct(items) ? await isTestPurchaseEnabled() : false;
+
   const updates: PriceUpdate[] = [];
   const priced = items.map((item) => {
     const name = item.name || "";
@@ -81,7 +87,12 @@ export async function priceCartItems(items: CartItem[]): Promise<{ items: CartIt
     const row = rowsBySlug.get(slug);
 
     let price: number | null = null;
-    if (row) {
+    if (isTestProductName(name)) {
+      if (!testModeOn) {
+        throw new PricingError(`"${name}" ya no está disponible para compra. Quítalo del carrito.`);
+      }
+      price = TEST_PRODUCT_PRICE;
+    } else if (row) {
       if (row.isAvailable === false || isTrue(row.isQuote)) {
         throw new PricingError(`"${name}" ya no está disponible para compra. Quítalo del carrito.`);
       }

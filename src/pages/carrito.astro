@@ -508,6 +508,7 @@ const accessories = catalog.accessories || [];
       formatDeliveryDate,
     } from "../utils/deliveryDate";
     import { track, itemsParams } from "../lib/metaPixel";
+    import { isTestOnlyCart } from "../lib/testPurchase";
 
     document.addEventListener("astro:page-load", () => {
       const cartEmpty = document.getElementById("cart-empty");
@@ -718,7 +719,10 @@ const accessories = catalog.accessories || [];
         ) as HTMLInputElement;
         if (expressChecked) type = expressChecked.value;
 
-        if (type === "express") {
+        if (isTestOnlyCart(currentItems)) {
+          // Compra de prueba: sin despacho (el servidor aplica la misma regla).
+          shippingGlobal = 0;
+        } else if (type === "express") {
           shippingGlobal = EXPRESS_DELIVERY_PRICE;
         } else {
           // Normal: Get from commune or 0 if not selected

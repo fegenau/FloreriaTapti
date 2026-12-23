@@ -7,6 +7,7 @@ import { getCommunePrice, EXPRESS_DELIVERY_PRICE, EXPRESS_DELIVERY_ENABLED } fro
 import { priceCartItems, PricingError } from '../../../lib/checkoutPricing';
 import { DELIVERY_DATE_MESSAGE_PREFIX, getMinDeliveryDate, isValidDeliveryDate, formatDeliveryDate } from '../../../utils/deliveryDate';
 import { findValidPromo, discountFor, PromoError } from '../../../lib/promoCodes';
+import { hasTestProduct, isTestOnlyCart, TEST_PRODUCT_NAME } from '../../../lib/testPurchase';
 
 // Checkout is permanently enabled
 
@@ -84,8 +85,17 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
+    // Compra de prueba (priceCartItems ya verificó que el modo prueba está activo):
+    // va sola en el carrito y no paga despacho.
+    const testOrder = isTestOnlyCart(items);
+    if (!testOrder && hasTestProduct(items)) {
+      throw new PricingError(`El "${TEST_PRODUCT_NAME}" debe comprarse solo. Quita los demás productos del carrito.`);
+    }
+
     let shippingCost = 0;
-    if (delivery_type === 'express') {
+    if (testOrder) {
+      shippingCost = 0;
+    } else if (delivery_type === 'express') {
       // Validate hour in Santiago
       const santiagoTime = new Date().toLocaleString("en-US", { timeZone: "America/Santiago" });
       const currentHour = new Date(santiagoTime).getHours();
