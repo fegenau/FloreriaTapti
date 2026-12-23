@@ -7,7 +7,7 @@ import { getCommunePrice, EXPRESS_DELIVERY_PRICE, EXPRESS_DELIVERY_ENABLED } fro
 import { priceCartItems, PricingError } from '../../../lib/checkoutPricing';
 import { DELIVERY_DATE_MESSAGE_PREFIX, getMinDeliveryDate, isValidDeliveryDate, formatDeliveryDate } from '../../../utils/deliveryDate';
 import { findValidPromo, discountFor, PromoError } from '../../../lib/promoCodes';
-import { hasTestProduct, isTestOnlyCart, TEST_PRODUCT_NAME } from '../../../lib/testPurchase';
+import { hasTestProduct, isTestCommune, isTestOnlyCart, TEST_PRODUCT_NAME } from '../../../lib/testPurchase';
 
 // Checkout is permanently enabled
 
@@ -72,10 +72,22 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    // Validate commune is within delivery coverage
-    let communePrice: number;
+    // Compra de prueba (priceCartItems ya verificó que el modo prueba está activo):
+    // va sola en el carrito y no paga despacho.
+    const testOrder = isTestOnlyCart(items);
+    if (!testOrder && hasTestProduct(items)) {
+      throw new PricingError(`El "${TEST_PRODUCT_NAME}" debe comprarse solo. Quita los demás productos del carrito.`);
+    }
+
+    // Validate commune is within delivery coverage. La "Comuna de prueba" ($0)
+    // solo vale para la compra de prueba.
+    let communePrice = 0;
     try {
-      communePrice = getCommunePrice(commune || '');
+      if (isTestCommune(commune)) {
+        if (!testOrder) throw new Error("Comuna de prueba fuera de una compra de prueba");
+      } else {
+        communePrice = getCommunePrice(commune || '');
+      }
     } catch (err) {
       return new Response(JSON.stringify({
         error: "No realizamos despachos a esta comuna. Escríbenos por WhatsApp para consultar disponibilidad."
@@ -83,13 +95,6 @@ export const POST: APIRoute = async ({ request }) => {
         status: 400,
         headers: { "Content-Type": "application/json" }
       });
-    }
-
-    // Compra de prueba (priceCartItems ya verificó que el modo prueba está activo):
-    // va sola en el carrito y no paga despacho.
-    const testOrder = isTestOnlyCart(items);
-    if (!testOrder && hasTestProduct(items)) {
-      throw new PricingError(`El "${TEST_PRODUCT_NAME}" debe comprarse solo. Quita los demás productos del carrito.`);
     }
 
     let shippingCost = 0;
