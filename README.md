@@ -78,7 +78,12 @@ Sigue estos pasos para levantar el proyecto en tu entorno local.
     # Emails con acceso de administrador (separados por coma), usados en /admin, /dashboard y sus APIs
     ADMIN_EMAILS=admin1@correo.com,admin2@correo.com
 
-    # Flujo "crear contraseña" en /login para usuarios de ADMIN_EMAILS (true/false)
+    # Roles del panel: los correos de ADMIN_EMAILS son siempre Administrador.
+    # El resto se asigna en /admin/roles (tabla user_roles: ejecutar db_user_roles.sql).
+    # Administrador = todo | Dueño y Jefe = gestión + reportes (editan) |
+    # Trabajador = gestión + reportes (solo lectura) | Publicista = reportes + venta de prueba
+
+    # Flujo "crear contraseña" en /login para usuarios con rol (true/false)
     PASSWORD_SETUP_ENABLED=true
 
     # Envío de correos transaccionales

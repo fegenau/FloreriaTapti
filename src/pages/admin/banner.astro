@@ -1,6 +1,6 @@
 ---
 import LayoutAdmin from "../../components/LayoutAdmin.astro";
-import { getAuthUser, isAdminEmail } from "../../lib/auth";
+import { requirePageAccess } from "../../lib/auth";
 import { getCatalogData } from "../../lib/catalog";
 import {
   BUCKET_ROOT_URL,
@@ -12,10 +12,9 @@ import {
   resolveBannerImage,
 } from "../../lib/banner";
 
-const user = await getAuthUser(Astro.cookies);
-if (!user || !isAdminEmail(user.email)) {
-  return Astro.redirect("/login");
-}
+const gate = await requirePageAccess(Astro.cookies, "banner");
+if ("redirect" in gate) return Astro.redirect(gate.redirect);
+const { user, readOnly } = gate;
 
 const banner = await getBannerConfig();
 const { flowers } = await getCatalogData();
@@ -37,7 +36,7 @@ const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 const cardClass = "bg-white rounded-2xl shadow-sm border border-gray-200 p-6";
 ---
 
-<LayoutAdmin title="Banner | Tapti">
+<LayoutAdmin title="Banner | Tapti" readOnly={readOnly}>
   <div class="min-h-screen bg-gradient-to-br from-rose-50 to-pink-50">
     <div class="border-b border-gray-200 bg-white shadow-sm">
       <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-4 justify-between items-center">

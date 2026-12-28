@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
-import { verifyAdmin } from "../../../lib/auth";
+import { authorize } from "../../../lib/auth";
 import { supabase } from "../../../lib/supabase";
 import { promoCodeSchema } from "../../../lib/promoCodes";
 
@@ -33,7 +33,7 @@ async function readJson(request: Request): Promise<unknown> {
 
 // GET - Lista los códigos (admin)
 export const GET: APIRoute = async ({ cookies }) => {
-  if (!(await verifyAdmin(cookies))) return json({ message: "No autenticado" }, 401);
+  if (!(await authorize(cookies, 'codigos', 'view'))) return json({ message: "No autenticado" }, 401);
   const { data, error } = await supabase.from("promo_codes").select("*").order("created_at", { ascending: false });
   if (error) return dbError(error);
   return json(data, 200);
@@ -41,7 +41,7 @@ export const GET: APIRoute = async ({ cookies }) => {
 
 // POST - Crea un código (admin)
 export const POST: APIRoute = async ({ request, cookies }) => {
-  if (!(await verifyAdmin(cookies))) return json({ message: "No autenticado" }, 401);
+  if (!(await authorize(cookies, 'codigos', 'write'))) return json({ message: "No autenticado" }, 401);
   const parsed = promoCodeSchema.safeParse(await readJson(request));
   if (!parsed.success) return json({ message: parsed.error.issues[0]?.message ?? "Datos inválidos" }, 400);
 
@@ -57,7 +57,7 @@ const patchSchema = z.object({
 
 // PATCH - Activa o desactiva un código (admin)
 export const PATCH: APIRoute = async ({ request, cookies }) => {
-  if (!(await verifyAdmin(cookies))) return json({ message: "No autenticado" }, 401);
+  if (!(await authorize(cookies, 'codigos', 'write'))) return json({ message: "No autenticado" }, 401);
   const parsed = patchSchema.safeParse(await readJson(request));
   if (!parsed.success) return json({ message: "Datos inválidos" }, 400);
 
@@ -73,7 +73,7 @@ export const PATCH: APIRoute = async ({ request, cookies }) => {
 
 // DELETE - Elimina un código (admin). Los pedidos conservan el texto del código usado.
 export const DELETE: APIRoute = async ({ request, cookies }) => {
-  if (!(await verifyAdmin(cookies))) return json({ message: "No autenticado" }, 401);
+  if (!(await authorize(cookies, 'codigos', 'write'))) return json({ message: "No autenticado" }, 401);
   const parsed = z.object({ id: z.string().uuid() }).safeParse(await readJson(request));
   if (!parsed.success) return json({ message: "Datos inválidos" }, 400);
 

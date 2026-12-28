@@ -1,0 +1,235 @@
+---
+import LayoutAdmin from "../../components/LayoutAdmin.astro";
+import { requirePageAccess } from "../../lib/auth";
+import { supabase } from "../../lib/supabase";
+import { ROLES, ROLE_DESCRIPTIONS, ROLE_LABELS, isRole, type Role } from "../../lib/roles";
+
+const gate = await requirePageAccess(Astro.cookies, "roles");
+if ("redirect" in gate) return Astro.redirect(gate.redirect);
+const { user } = gate;
+
+const fixedAdmins = (import.meta.env.ADMIN_EMAILS || "")
+  .split(",")
+  .map((email: string) => email.trim().toLowerCase())
+  .filter(Boolean);
+
+interface RoleRow {
+  email: string;
+  role: Role;
+  updated_at: string | null;
+  updated_by: string | null;
+}
+
+let rows: RoleRow[] = [];
+let loadError: string | null = null;
+const { data, error } = await supabase
+  .from("user_roles")
+  .select("email, role, updated_at, updated_by")
+  .order("email");
+if (error) {
+  console.error("Admin roles: error leyendo user_roles:", error);
+  loadError =
+    error.code === "42P01" || /user_roles/.test(error.message)
+      ? "Falta crear la tabla user_roles en Supabase: ejecuta db_user_roles.sql en el SQL Editor."
+      : "No se pudieron cargar los roles. Intenta recargar la página.";
+} else {
+  rows = (data ?? []).filter((r) => isRole(r.role) && !fixedAdmins.includes(r.email)) as RoleRow[];
+}
+
+const formatDate = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleDateString("es-CL", { timeZone: "America/Santiago" }) : "—";
+
+const inputClass =
+  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-rose-400 focus:ring-2 focus:ring-rose-100 outline-none";
+const cardClass = "bg-white rounded-2xl shadow-sm border border-gray-200 p-6";
+---
+
+<LayoutAdmin title="Roles | Tapti">
+  <div class="min-h-screen bg-gradient-to-br from-rose-50 to-pink-50">
+    <div class="border-b border-gray-200 bg-white shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-4 justify-between items-center">
+        <div>
+          <h1 class="text-2xl font-bold text-grafito">Roles de usuario</h1>
+          <p class="text-gray-600 text-sm">Bienvenido, {user.email}</p>
+        </div>
+        <div class="flex flex-wrap gap-2 md:gap-4">
+          <a href="/dashboard" class="px-4 py-2 text-gray-700 hover:text-rose-500 transition">Inicio</a>
+          <a href="/admin" class="px-4 py-2 text-gray-700 hover:text-rose-500 transition">Catálogo</a>
+          <a href="/admin/reportes" class="px-4 py-2 text-gray-700 hover:text-rose-500 transition">Reportes</a>
+          <a href="/api/auth/logout" class="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 transition">Cerrar Sesión</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+      {loadError && (
+        <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</div>
+      )}
+
+      <!-- Asignar rol -->
+      <form id="role-form" class={cardClass}>
+        <h2 class="text-lg font-semibold text-grafito mb-1">Asignar rol</h2>
+        <p class="text-sm text-gray-500 mb-4">
+          Agrega el correo de la persona y su rol. Luego puede entrar en /login con
+          "Crea tu contraseña" (si el flujo está habilitado).
+        </p>
+        <div class="grid gap-4 md:grid-cols-[1fr_220px_auto] items-end">
+          <div>
+            <label for="role-email" class="block text-sm font-medium text-gray-700 mb-1">Correo electrónico</label>
+            <input id="role-email" name="email" type="email" required placeholder="persona@correo.com" class={inputClass} />
+          </div>
+          <div>
+            <label for="role-select" class="block text-sm font-medium text-gray-700 mb-1">Rol</label>
+            <select id="role-select" name="role" class={inputClass}>
+              {ROLES.map((r) => <option value={r} selected={r === "trabajador"}>{ROLE_LABELS[r]}</option>)}
+            </select>
+          </div>
+          <button type="submit" class="px-6 py-2 rounded-lg bg-rose-500 text-white font-semibold hover:bg-rose-600 transition disabled:opacity-60">
+            Guardar
+          </button>
+        </div>
+        <p id="role-form-status" class="mt-3 hidden text-sm"></p>
+      </form>
+
+      <!-- Cuadro de roles -->
+      <section class={cardClass}>
+        <h2 class="text-lg font-semibold text-grafito mb-4">Usuarios con acceso</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-gray-500 border-b border-gray-200">
+                <th class="px-3 py-3 font-medium">Correo</th>
+                <th class="px-3 py-3 font-medium">Rol</th>
+                <th class="px-3 py-3 font-medium whitespace-nowrap">Actualizado</th>
+                <th class="px-3 py-3 font-medium"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {fixedAdmins.map((email: string) => (
+                <tr class="border-b border-gray-100">
+                  <td class="px-3 py-3 text-grafito">{email}</td>
+                  <td class="px-3 py-3">
+                    <span class="inline-block rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-rose-700">
+                      {ROLE_LABELS.admin} (fijo)
+                    </span>
+                  </td>
+                  <td class="px-3 py-3 text-gray-500 text-xs">Variable ADMIN_EMAILS</td>
+                  <td class="px-3 py-3"></td>
+                </tr>
+              ))}
+              {rows.map((r) => (
+                <tr class="border-b border-gray-100" data-email={r.email}>
+                  <td class="px-3 py-3 text-grafito">{r.email}</td>
+                  <td class="px-3 py-3">
+                    <select class={`${inputClass} role-change max-w-[200px]`} data-email={r.email} data-current={r.role}>
+                      {ROLES.map((role) => <option value={role} selected={role === r.role}>{ROLE_LABELS[role]}</option>)}
+                    </select>
+                  </td>
+                  <td class="px-3 py-3 text-gray-500 text-xs whitespace-nowrap">
+                    {formatDate(r.updated_at)}{r.updated_by ? ` · ${r.updated_by}` : ""}
+                  </td>
+                  <td class="px-3 py-3 text-right">
+                    <button type="button" class="role-remove text-red-500 hover:text-red-700 text-sm" data-email={r.email}>
+                      Quitar acceso
+                    </button>
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 && !loadError && (
+                <tr>
+                  <td colspan="4" class="px-3 py-6 text-center text-gray-500">
+                    Aún no hay roles asignados fuera de ADMIN_EMAILS.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <p id="role-table-status" class="mt-3 hidden text-sm"></p>
+      </section>
+
+      <!-- Qué puede hacer cada rol -->
+      <section class={cardClass}>
+        <h2 class="text-lg font-semibold text-grafito mb-4">Qué puede hacer cada rol</h2>
+        <dl class="grid gap-3 md:grid-cols-2">
+          {ROLES.map((r) => (
+            <div class="rounded-lg border border-gray-100 bg-gray-50 px-4 py-3">
+              <dt class="font-semibold text-grafito">{ROLE_LABELS[r]}</dt>
+              <dd class="text-sm text-gray-600">{ROLE_DESCRIPTIONS[r]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+  </div>
+</LayoutAdmin>
+
+<script>
+  const showStatus = (id: string, text: string, ok: boolean) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = `mt-3 text-sm ${ok ? "text-green-700" : "text-red-700"}`;
+  };
+
+  const send = async (method: "PUT" | "DELETE", body: unknown) => {
+    const res = await fetch("/api/roles", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "Ocurrió un error");
+    return data;
+  };
+
+  // Asignar rol a un correo nuevo (o cambiar el de uno existente)
+  const form = document.getElementById("role-form") as HTMLFormElement | null;
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    const formData = new FormData(form);
+    if (submit) submit.disabled = true;
+    try {
+      await send("PUT", { email: formData.get("email"), role: formData.get("role") });
+      window.location.reload();
+    } catch (error) {
+      showStatus("role-form-status", error instanceof Error ? error.message : "Ocurrió un error", false);
+      if (submit) submit.disabled = false;
+    }
+  });
+
+  // Cambiar rol desde el cuadro
+  document.querySelectorAll<HTMLSelectElement>(".role-change").forEach((select) => {
+    select.addEventListener("change", async () => {
+      select.disabled = true;
+      try {
+        await send("PUT", { email: select.dataset.email, role: select.value });
+        select.dataset.current = select.value;
+        showStatus("role-table-status", `Rol de ${select.dataset.email} actualizado.`, true);
+      } catch (error) {
+        select.value = select.dataset.current ?? select.value;
+        showStatus("role-table-status", error instanceof Error ? error.message : "Ocurrió un error", false);
+      } finally {
+        select.disabled = false;
+      }
+    });
+  });
+
+  // Quitar acceso
+  document.querySelectorAll<HTMLButtonElement>(".role-remove").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const email = button.dataset.email;
+      if (!email || !confirm(`¿Quitar el acceso al panel a ${email}?`)) return;
+      button.disabled = true;
+      try {
+        await send("DELETE", { email });
+        button.closest("tr")?.remove();
+        showStatus("role-table-status", `Se quitó el acceso a ${email}.`, true);
+      } catch (error) {
+        showStatus("role-table-status", error instanceof Error ? error.message : "Ocurrió un error", false);
+        button.disabled = false;
+      }
+    });
+  });
+</script>

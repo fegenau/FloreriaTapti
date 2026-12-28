@@ -1,13 +1,12 @@
 ---
 import LayoutAdmin from "../../components/LayoutAdmin.astro";
-import { getAuthUser, isAdminEmail } from "../../lib/auth";
+import { requirePageAccess } from "../../lib/auth";
 import { supabase } from "../../lib/supabase";
 import { isExpired, todayInChile, type PromoCode } from "../../lib/promoCodes";
 
-const user = await getAuthUser(Astro.cookies);
-if (!user || !isAdminEmail(user.email)) {
-  return Astro.redirect("/login");
-}
+const gate = await requirePageAccess(Astro.cookies, "codigos");
+if ("redirect" in gate) return Astro.redirect(gate.redirect);
+const { user, readOnly } = gate;
 
 let codes: PromoCode[] = [];
 let loadError: string | null = null;
@@ -39,7 +38,7 @@ const labelClass = "block text-sm font-medium text-gray-700 mb-1";
 const cardClass = "bg-white rounded-2xl shadow-sm border border-gray-200 p-6";
 ---
 
-<LayoutAdmin title="Códigos promocionales | Tapti">
+<LayoutAdmin title="Códigos promocionales | Tapti" readOnly={readOnly}>
   <div class="min-h-screen bg-gradient-to-br from-rose-50 to-pink-50">
     <div class="border-b border-gray-200 bg-white shadow-sm">
       <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-4 justify-between items-center">

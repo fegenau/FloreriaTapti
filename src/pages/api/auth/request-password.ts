@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { supabase } from '../../../lib/supabase';
-import { isAdminEmail, isPasswordSetupEnabled } from '../../../lib/auth';
+import { getUserRole, isPasswordSetupEnabled } from '../../../lib/auth';
 import { sendPasswordSetupEmail } from '../../../lib/email';
 
 const json = (body: unknown, status = 200) =>
@@ -30,9 +30,9 @@ export const POST: APIRoute = async ({ request }) => {
       return json({ message: 'Ingresa un correo electrónico válido' }, 400);
     }
 
-    // Solo los correos autorizados (ADMIN_EMAILS) pueden crear contraseña:
-    // el login da acceso al panel de administración.
-    if (!isAdminEmail(normalizedEmail)) {
+    // Solo los correos con un rol asignado (ADMIN_EMAILS o tabla user_roles)
+    // pueden crear contraseña: el login da acceso al panel de administración.
+    if (!(await getUserRole(normalizedEmail))) {
       return json({ message: GENERIC_MESSAGE });
     }
 

@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { verifyAdmin } from "../../../lib/auth";
+import { authorize } from "../../../lib/auth";
 import {
   IMAGE_EXTENSIONS,
   isStorageConfigured,
@@ -15,7 +15,7 @@ const json = (body: unknown, status: number) =>
 
 // POST - Sube una imagen del banner a catalog-images/Banner/<slot>/
 export const POST: APIRoute = async ({ request, cookies }) => {
-  if (!(await verifyAdmin(cookies))) return json({ message: "No autenticado" }, 401);
+  if (!(await authorize(cookies, 'banner', 'write'))) return json({ message: "No autenticado" }, 401);
   if (!isStorageConfigured()) {
     return json({ message: "Configuración de almacenamiento incompleta en el servidor" }, 500);
   }

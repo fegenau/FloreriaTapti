@@ -2,9 +2,12 @@
 import '../styles/global.css';
 interface Props {
   title?: string;
+  // Solo lectura (p. ej. rol Trabajador): se deshabilitan los controles de edición.
+  // Los permisos reales los aplica el servidor; esto solo evita confusiones en la UI.
+  readOnly?: boolean;
 }
 
-const { title = 'Administración | Tapti' } = Astro.props;
+const { title = 'Administración | Tapti', readOnly = false } = Astro.props;
 ---
 
 <html lang="es" class="h-full">
@@ -14,7 +17,39 @@ const { title = 'Administración | Tapti' } = Astro.props;
     <meta name="robots" content="noindex, nofollow" />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen bg-slate-100 text-grafito antialiased">
+  <body class="min-h-screen bg-slate-100 text-grafito antialiased" data-readonly={readOnly ? 'true' : undefined}>
+    {readOnly && (
+      <div class="sticky top-0 z-50 bg-amber-100 border-b border-amber-300 px-4 py-2 text-center text-sm font-medium text-amber-800">
+        Modo solo lectura: puedes ver esta sección, pero no editar.
+      </div>
+    )}
     <slot />
+    <script>
+      // Deshabilita botones y campos (también los que se crean después, como las
+      // filas del catálogo). Los controles dentro de [data-readonly-allow] quedan activos.
+      const SELECTOR = 'button, input, select, textarea';
+      const lock = (root: ParentNode) => {
+        root.querySelectorAll<HTMLElement>(SELECTOR).forEach((el) => {
+          if (el.closest('[data-readonly-allow]')) return;
+          (el as HTMLButtonElement).disabled = true;
+          el.title = 'Solo lectura';
+        });
+      };
+      if (document.body.dataset.readonly === 'true') {
+        lock(document);
+        new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            m.addedNodes.forEach((node) => {
+              if (node instanceof HTMLElement) {
+                if (node.matches(SELECTOR) && !node.closest('[data-readonly-allow]')) {
+                  (node as HTMLButtonElement).disabled = true;
+                }
+                lock(node);
+              }
+            });
+          }
+        }).observe(document.body, { childList: true, subtree: true });
+      }
+    </script>
   </body>
 </html>

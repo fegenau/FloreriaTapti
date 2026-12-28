@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getAuthUser, isAdminEmail } from '../../../lib/auth';
+import { authorize } from '../../../lib/auth';
 import { supabase } from '../../../lib/supabase';
 import { configPendientes, type Ddb7Payload } from '../../../lib/ddb7';
 
@@ -95,8 +95,9 @@ async function registrarLote(
 }
 
 export const POST: APIRoute = async ({ request, cookies }) => {
-  const user = await getAuthUser(cookies);
-  if (!user || !isAdminEmail(user.email)) return json({ error: 'No autorizado' }, 401);
+  const access = await authorize(cookies, 'envio', 'write');
+  if (!access) return json({ error: 'No autorizado' }, 403);
+  const { user } = access;
   if (!DDB7_API_URL) return json({ error: 'Falta configurar DDB7_API_URL' }, 500);
   if (!DDB7_API_TOKEN) return json({ error: 'Falta configurar DDB7_API_TOKEN' }, 500);
 

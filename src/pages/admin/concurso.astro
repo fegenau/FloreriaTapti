@@ -1,6 +1,6 @@
 ---
 import LayoutAdmin from "../../components/LayoutAdmin.astro";
-import { getAuthUser, isAdminEmail } from "../../lib/auth";
+import { requirePageAccess } from "../../lib/auth";
 import { getContestDrawInfo } from "../../data/promotions";
 import {
   formatChileDateTime,
@@ -12,10 +12,9 @@ import {
   type ContestEntry,
 } from "../../lib/contestEntries";
 
-const user = await getAuthUser(Astro.cookies);
-if (!user || !isAdminEmail(user.email)) {
-  return Astro.redirect("/login");
-}
+const gate = await requirePageAccess(Astro.cookies, "concurso");
+if ("redirect" in gate) return Astro.redirect(gate.redirect);
+const { user } = gate;
 
 const currentPeriod = getContestDrawInfo().periodKey;
 const requested = Astro.url.searchParams.get("periodo");

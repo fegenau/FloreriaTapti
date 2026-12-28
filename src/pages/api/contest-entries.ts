@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import * as XLSX from "xlsx";
-import { getAuthUser, isAdminEmail } from "../../lib/auth";
+import { authorize } from "../../lib/auth";
 import {
   formatChileDateTime,
   formatPlainDate,
@@ -11,9 +11,8 @@ import {
 
 // GET /api/contest-entries?period=YYYY-MM  -> descarga Excel con los participantes del mes (admin).
 export const GET: APIRoute = async ({ url, cookies }) => {
-  const user = await getAuthUser(cookies);
-  if (!isAdminEmail(user?.email)) {
-    return new Response("No autorizado", { status: 401 });
+  if (!(await authorize(cookies, "concurso", "view"))) {
+    return new Response("No autorizado", { status: 403 });
   }
 
   const period = url.searchParams.get("period");
