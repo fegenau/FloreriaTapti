@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
 import { supabase } from '../../../lib/supabase';
-import { verifyAdmin } from '../../../lib/auth';
+import { authorize } from '../../../lib/auth';
 
 // PUT - Renombrar categoría (y actualizar los productos que la usan)
 export const PUT: APIRoute = async ({ request, params, cookies }) => {
   try {
-    if (!(await verifyAdmin(cookies))) {
+    if (!(await authorize(cookies, 'catalogo', 'write'))) {
       return new Response(
         JSON.stringify({ message: 'No autenticado' }),
         { status: 401, headers: { 'Content-Type': 'application/json' } }
@@ -74,7 +74,7 @@ export const PUT: APIRoute = async ({ request, params, cookies }) => {
 // DELETE - Eliminar categoría (bloqueado si hay productos usándola)
 export const DELETE: APIRoute = async ({ params, cookies }) => {
   try {
-    if (!(await verifyAdmin(cookies))) {
+    if (!(await authorize(cookies, 'catalogo', 'write'))) {
       return new Response(
         JSON.stringify({ message: 'No autenticado' }),
         { status: 401, headers: { 'Content-Type': 'application/json' } }

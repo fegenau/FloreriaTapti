@@ -1,13 +1,26 @@
 ---
 import LayoutAdmin from "../components/LayoutAdmin.astro";
 import { supabase } from "../lib/supabase";
-import { getAuthUser, isAdminEmail } from "../lib/auth";
+import { getPanelAccess } from "../lib/auth";
+import { can, ROLE_LABELS, type Section } from "../lib/roles";
 
-const user = await getAuthUser(Astro.cookies);
-
-if (!user || !isAdminEmail(user.email)) {
+const access = await getPanelAccess(Astro.cookies);
+if (!access) {
   return Astro.redirect("/login");
 }
+const { user, role } = access;
+
+// Tarjetas del inicio; cada rol ve solo las secciones a las que tiene acceso.
+const cards: { href: string; icon: string; title: string; text: string; section?: Section }[] = [
+  { href: "/catalogo", icon: "🌹", title: "Ver Catálogo", text: "Explora todos los productos disponibles" },
+  { href: "/admin", icon: "📊", title: "Administración", text: "Gestiona productos, crea, edita o elimina", section: "catalogo" },
+  { href: "/admin/reportes", icon: "📈", title: "Reportes", text: "Ventas, pedidos y suscripciones", section: "reportes" },
+  { href: "/admin/codigos", icon: "🏷️", title: "Códigos promocionales", text: "Crea descuentos y define su vencimiento", section: "codigos" },
+  { href: "/admin/prueba", icon: "🧪", title: "Venta de prueba", text: "Activa o desactiva el producto de prueba", section: "pruebas" },
+  { href: "/admin/envioReportes", icon: "📤", title: "Envío de Reportes", text: "Envía reportes via api a ddb7", section: "envio" },
+  { href: "/admin/roles", icon: "🔐", title: "Roles", text: "Asigna qué puede ver y editar cada usuario", section: "roles" },
+  { href: "/perfil", icon: "👤", title: "Mi Perfil", text: "Ver y editar mi información" },
+].filter((card) => !card.section || can(role, card.section, "view"));
 
 const { data: catalogProducts, error: catalogError } = await supabase
   .from("catalog")
@@ -29,72 +42,18 @@ const totalProductos = Number(catalogProducts?.length) || 0;
       </div>
 
       <div class="grid md:grid-cols-4 gap-8">
-        <div class="group">
-          <a
-            href="/catalogo"
-            class="block bg-white rounded-lg shadow-lg hover:shadow-xl transition-all p-8 text-center group-hover:transform group-hover:scale-105"
-          >
-            <div class="text-5xl mb-4">🌹</div>
-            <h2 class="text-2xl font-bold text-grafito mb-2">Ver Catálogo</h2>
-            <p class="text-gray-600">Explora todos los productos disponibles</p>
-          </a>
-        </div>
-
-        <div class="group">
-          <a
-            href="/admin"
-            class="block bg-white rounded-lg shadow-lg hover:shadow-xl transition-all p-8 text-center group-hover:transform group-hover:scale-105"
-          >
-            <div class="text-5xl mb-4">📊</div>
-            <h2 class="text-2xl font-bold text-grafito mb-2">Administración</h2>
-            <p class="text-gray-600">Gestiona productos, crea, edita o elimina</p>
-          </a>
-        </div>
-
-        <div class="group">
-          <a
-            href="/admin/reportes"
-            class="block bg-white rounded-lg shadow-lg hover:shadow-xl transition-all p-8 text-center group-hover:transform group-hover:scale-105"
-          >
-            <div class="text-5xl mb-4">📈</div>
-            <h2 class="text-2xl font-bold text-grafito mb-2">Reportes</h2>
-            <p class="text-gray-600">Ventas, pedidos y suscripciones</p>
-          </a>
-        </div>
-
-        <div class="group">
-          <a
-            href="/admin/codigos"
-            class="block bg-white rounded-lg shadow-lg hover:shadow-xl transition-all p-8 text-center group-hover:transform group-hover:scale-105"
-          >
-            <div class="text-5xl mb-4">🏷️</div>
-            <h2 class="text-2xl font-bold text-grafito mb-2">Códigos promocionales</h2>
-            <p class="text-gray-600">Crea descuentos y define su vencimiento</p>
-          </a>
-        </div>
-
-        <div class ="group"> 
-          <a
-            href="/admin/envioReportes"
-            class="block bg-white rounded-lg shadow-lg hover:shadow-xl transition-all p-8 text-center group-hover:transform group-hover:scale-105"
-          >
-            <div class="text-5xl mb-4">📤</div>
-            <h2 class="text-2xl font-bold text-grafito mb-2">Envío de Reportes</h2>
-            <p class="text-gray-600">Envía reportes via api a ddb7</p>
-          </a>
-
-        </div>
-
-        <div class="group">
-          <a
-            href="/perfil"
-            class="block bg-white rounded-lg shadow-lg hover:shadow-xl transition-all p-8 text-center group-hover:transform group-hover:scale-105"
-          >
-            <div class="text-5xl mb-4">👤</div>
-            <h2 class="text-2xl font-bold text-grafito mb-2">Mi Perfil</h2>
-            <p class="text-gray-600">Ver y editar mi información</p>
-          </a>
-        </div>
+        {cards.map((card) => (
+          <div class="group">
+            <a
+              href={card.href}
+              class="block bg-white rounded-lg shadow-lg hover:shadow-xl transition-all p-8 text-center group-hover:transform group-hover:scale-105"
+            >
+              <div class="text-5xl mb-4">{card.icon}</div>
+              <h2 class="text-2xl font-bold text-grafito mb-2">{card.title}</h2>
+              <p class="text-gray-600">{card.text}</p>
+            </a>
+          </div>
+        ))}
       </div>
 
       <div class="mt-10 grid md:grid-cols-2 gap-6">
@@ -105,6 +64,7 @@ const totalProductos = Number(catalogProducts?.length) || 0;
         <div class="bg-white rounded-lg shadow p-6">
           <p class="text-sm text-gray-500">Usuario</p>
           <p class="mt-3 text-lg font-semibold text-grafito">{user.email}</p>
+          <p class="mt-1 text-sm text-gray-500">Rol: <span class="font-semibold text-rose-600">{ROLE_LABELS[role]}</span></p>
         </div>
         <div class="bg-white rounded-lg shadow p-6">
           <p class="text-sm text-gray-500">Estado</p>

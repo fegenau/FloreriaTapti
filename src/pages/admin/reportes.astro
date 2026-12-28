@@ -1,15 +1,11 @@
 ---
 import LayoutAdmin from "../../components/LayoutAdmin.astro";
 import AdminReports from "../../components/AdminReports.astro";
-import { getAuthUser, isAdminEmail } from "../../lib/auth";
+import { requirePageAccess } from "../../lib/auth";
 
-// Verificar sesión a partir de la cookie de la request actual
-const user = await getAuthUser(Astro.cookies);
-
-// Redirigir si no está autenticado o no es administrador
-if (!user || !isAdminEmail(user.email)) {
-  return Astro.redirect('/login');
-}
+const gate = await requirePageAccess(Astro.cookies, "reportes");
+if ("redirect" in gate) return Astro.redirect(gate.redirect);
+const { user } = gate;
 ---
 
 <LayoutAdmin title="Reportes | Tapti">
@@ -23,10 +19,10 @@ if (!user || !isAdminEmail(user.email)) {
         </div>
         <div class="flex gap-4">
           <a
-            href="../../admin.astro"
+            href="/dashboard"
             class="px-4 py-2 text-gray-700 hover:text-rose-500 transition"
           >
-            Ver Catálogo
+            Inicio
           </a>
           <a
             href="/api/auth/logout"

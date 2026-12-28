@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { supabase } from '../../../lib/supabase';
-import { verifyAdmin } from '../../../lib/auth';
+import { authorize } from '../../../lib/auth';
 
 const PAID_STATUSES = ['paid', 'shipped'];
 // Estados que se consideran "vendido" para el conteo de ramos por defecto.
@@ -47,7 +47,7 @@ function parseItems(items: unknown): OrderItem[] {
 
 export const GET: APIRoute = async ({ url, cookies }) => {
   try {
-    if (!(await verifyAdmin(cookies))) {
+    if (!(await authorize(cookies, 'reportes', 'view'))) {
       return new Response(
         JSON.stringify({ message: 'No autenticado' }),
         { status: 401, headers: { 'Content-Type': 'application/json' } }

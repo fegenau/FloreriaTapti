@@ -1,0 +1,36 @@
+---
+import LayoutAdmin from "../../components/LayoutAdmin.astro";
+import AdminTestPurchase from "../../components/AdminTestPurchase.astro";
+import { requirePageAccess } from "../../lib/auth";
+import { can } from "../../lib/roles";
+
+// Venta de prueba en su propia página, para roles que no administran el
+// catálogo (p. ej. Publicista).
+const gate = await requirePageAccess(Astro.cookies, "pruebas");
+if ("redirect" in gate) return Astro.redirect(gate.redirect);
+const { user, role, readOnly } = gate;
+---
+
+<LayoutAdmin title="Venta de prueba | Tapti" readOnly={readOnly}>
+  <div class="min-h-screen bg-gradient-to-br from-rose-50 to-pink-50">
+    <div class="border-b border-gray-200 bg-white shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-6 flex flex-wrap gap-4 justify-between items-center">
+        <div>
+          <h1 class="text-2xl font-bold text-grafito">Venta de prueba</h1>
+          <p class="text-gray-600 text-sm">Bienvenido, {user.email}</p>
+        </div>
+        <div class="flex flex-wrap gap-2 md:gap-4">
+          <a href="/dashboard" class="px-4 py-2 text-gray-700 hover:text-rose-500 transition">Inicio</a>
+          {can(role, "reportes", "view") && (
+            <a href="/admin/reportes" class="px-4 py-2 text-gray-700 hover:text-rose-500 transition">Reportes</a>
+          )}
+          <a href="/api/auth/logout" class="px-4 py-2 bg-rose-500 text-white rounded-lg hover:bg-rose-600 transition">Cerrar Sesión</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+      <AdminTestPurchase />
+    </div>
+  </div>
+</LayoutAdmin>

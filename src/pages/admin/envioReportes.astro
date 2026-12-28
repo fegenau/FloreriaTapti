@@ -1,14 +1,12 @@
 --- 
 import LayoutAdmin from '../../components/LayoutAdmin.astro';
 import AdminSendToApiDDB7 from '../../components/AdminSendToApiDDB7.astro';
-import { getAuthUser, isAdminEmail } from '../../lib/auth';
+import { requirePageAccess } from '../../lib/auth';
 import Layout from '../../components/Layout.astro';
 
-const user = await getAuthUser(Astro.cookies);
-
-if (!user || !isAdminEmail(user.email)) {
-  return Astro.redirect("/login");
-}
+const gate = await requirePageAccess(Astro.cookies, "envio");
+if ("redirect" in gate) return Astro.redirect(gate.redirect);
+const { user } = gate;
 ---
 
 <LayoutAdmin title = "Envio a ddb7 | Tapti">

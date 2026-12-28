@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { supabase } from '../../../lib/supabase';
-import { verifyAdmin } from '../../../lib/auth';
+import { authorize } from '../../../lib/auth';
 
 export const GET: APIRoute = async ({ request }) => {
   try {
@@ -41,7 +41,7 @@ export const GET: APIRoute = async ({ request }) => {
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
     // Verificar que el usuario esté autenticado
-    if (!(await verifyAdmin(cookies))) {
+    if (!(await authorize(cookies, 'catalogo', 'write'))) {
       return new Response(
         JSON.stringify({ message: 'No autenticado' }),
         { status: 401, headers: { 'Content-Type': 'application/json' } }
