@@ -373,3 +373,55 @@ export const sendContestConfirmationEmail = async (info: ContestConfirmationInfo
     return { success: false, error };
   }
 };
+
+export interface PasswordSetupEmailInfo {
+  email: string;
+  link: string;
+  isNewUser: boolean;
+}
+
+// Envía el enlace para crear (usuario nuevo) o restablecer (usuario existente)
+// la contraseña de acceso al panel de administración.
+export const sendPasswordSetupEmail = async (info: PasswordSetupEmailInfo) => {
+  try {
+    const subject = info.isNewUser
+      ? 'Crea tu contraseña - Tapti'
+      : 'Restablece tu contraseña - Tapti';
+    const intro = info.isNewUser
+      ? 'Se habilitó una cuenta para ti en el panel de Tapti. Para activarla, crea tu contraseña con el siguiente botón:'
+      : 'Recibimos una solicitud para crear una nueva contraseña para tu cuenta de Tapti. Para continuar, usa el siguiente botón:';
+    const buttonLabel = info.isNewUser ? 'Crear contraseña' : 'Restablecer contraseña';
+    const safeLink = escapeHtml(info.link);
+
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; border: 1px solid #eee; border-radius: 10px;">
+        <h2 style="color: #e11d48;">${subject}</h2>
+        <p>${intro}</p>
+        <p style="text-align: center; margin: 30px 0;">
+          <a href="${safeLink}" style="background-color: #f43f5e; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">${buttonLabel}</a>
+        </p>
+        <p style="font-size: 13px; color: #555;">Si el botón no funciona, copia y pega este enlace en tu navegador:<br/><span style="word-break: break-all;">${safeLink}</span></p>
+        <p style="font-size: 13px; color: #555;">El enlace es de un solo uso y expira pronto. Si no solicitaste esto, puedes ignorar este correo.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
+        <p style="font-size: 12px; color: #888;">Este es un correo automático. Por favor, no respondas a este mensaje.</p>
+      </div>
+    `;
+
+    const response = await resend.emails.send({
+      from: 'Florería Tapti <noreply@tapti.cl>',
+      to: [info.email],
+      subject,
+      html: htmlContent,
+    });
+
+    if (response.error) {
+      console.error('Error enviando email de contraseña con Resend:', response.error);
+      return { success: false, error: response.error };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('Excepción al enviar email de contraseña:', error);
+    return { success: false, error };
+  }
+};
