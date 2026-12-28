@@ -30,3 +30,11 @@ export async function verifyAdmin(cookies: AstroCookies): Promise<boolean> {
   const user = await getAuthUser(cookies);
   return isAdminEmail(user?.email);
 }
+
+// Switch del flujo "crear contraseña" en /login (PASSWORD_SETUP_ENABLED=true|false).
+// Apagado por defecto: si la variable falta o no es "true", el enlace no se muestra
+// y los endpoints /api/auth/request-password y /api/auth/set-password responden 403.
+export function isPasswordSetupEnabled(): boolean {
+  const value = import.meta.env.PASSWORD_SETUP_ENABLED ?? process.env.PASSWORD_SETUP_ENABLED ?? '';
+  return String(value).trim().toLowerCase() === 'true';
+}

@@ -78,6 +78,9 @@ Sigue estos pasos para levantar el proyecto en tu entorno local.
     # Emails con acceso de administrador (separados por coma), usados en /admin, /dashboard y sus APIs
     ADMIN_EMAILS=admin1@correo.com,admin2@correo.com
 
+    # Flujo "crear contraseña" en /login para usuarios de ADMIN_EMAILS (true/false)
+    PASSWORD_SETUP_ENABLED=true
+
     # Envío de correos transaccionales
     RESEND_API_KEY=tu_resend_api_key
 
